@@ -24,6 +24,7 @@ import NotifModal from "./components/NotifModal.vue";
 import FavoriteModal from "./components/FavoriteModal.vue";
 import MemoModal from "./components/MemoModal.vue";
 import UpdateModal from "./components/UpdateModal.vue";
+import AnnouncementModal from "./components/AnnouncementModal.vue";
 import EmojiPanel from "./components/EmojiPanel.vue";
 import AppDialog from "./components/AppDialog.vue";
 import PersonaFx from "./components/PersonaFx.vue";
@@ -220,6 +221,7 @@ onUnmounted(() => {
   <ChangelogModal v-if="state.changelogOpen" />
   <ImageLightbox v-if="state.lightbox" />
   <UpdateModal v-if="state.update" />
+  <AnnouncementModal v-if="state.announcementPopup" />
   <DailyReportListModal v-if="state.daily.listOpen" />
   <DailyReportDetailModal v-if="state.daily.detailOpen" />
   <AppDialog />

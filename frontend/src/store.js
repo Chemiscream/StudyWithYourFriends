@@ -79,10 +79,12 @@ export const state = reactive({
   // 播放 POINT UP / RANK UP 动画用的五维实时数据（圆圈大小、五角星形状都靠它）
   fxStats: [],
   lightbox: null, // 图片放大预览 {src}
-  settingsOpen: false, // ⚙️ 设置面板（修改个人信息 / 查看更新日志 / AI 设置入口）
+  settingsOpen: false, // ⚙️ 设置面板（修改个人信息 / 查看日志 / AI 设置入口）
   skinSettingsOpen: false, // 皮肤预置选择弹窗（Persona / Frutiger Aero）
   aiSettingsOpen: false, // AI 设置弹窗（服务器AI / 外部 API 切换）
-  changelogOpen: false, // 历史更新日志弹窗
+  changelogOpen: false, // 日志弹窗（公告 + 历史更新日志，管理员可发公告）
+  announcement: { items: [], loading: false, msg: "", text: "", busy: false },
+  announcementPopup: null, // 未读的最新公告 {id, content, author, created_at}，打开网站时自动弹出一次
   // AI 日报
   daily: {
     listOpen: false,
@@ -284,6 +286,88 @@ export async function deleteMemo(m) {
   }
 }
 
+// ---------- 站内公告（日志弹窗，所有人可读，管理员可发布/删除） ----------
+export function openChangelog() {
+  state.changelogOpen = true;
+  loadAnnouncements();
+}
+export function closeChangelog() {
+  state.changelogOpen = false;
+  state.announcement.msg = "";
+}
+
+export async function loadAnnouncements() {
+  state.announcement.loading = true;
+  state.announcement.msg = "";
+  try {
+    const res = await request("/api/announcements");
+    if (!res.ok) { state.announcement.msg = res.message || "加载失败"; return; }
+    state.announcement.items = res.items || [];
+  } catch (e) {
+    state.announcement.msg = "网络错误";
+  } finally {
+    state.announcement.loading = false;
+  }
+}
+
+export async function postAnnouncement() {
+  if (!state.isAdmin) { showDialog("仅管理员可发布公告"); return; }
+  const text = (state.announcement.text || "").trim();
+  if (!text) return;
+  if (text.length > 1000) { showDialog("公告最多 1000 字"); return; }
+  state.announcement.busy = true;
+  try {
+    const res = await request("/api/announcements", { method: "POST", body: JSON.stringify({ content: text }) });
+    if (!res.ok) { showDialog(res.message || "发布失败"); return; }
+    state.announcement.text = "";
+    await loadAnnouncements();
+  } catch (e) {
+    showDialog("网络错误，请稍后再试");
+  } finally {
+    state.announcement.busy = false;
+  }
+}
+
+export async function deleteAnnouncement(a) {
+  if (!state.isAdmin) return;
+  if (!(await askConfirm("确定删除这条公告？"))) return;
+  try {
+    const res = await request("/api/announcements/" + a.id, { method: "DELETE" });
+    if (!res.ok) { showDialog(res.message || "删除失败"); return; }
+    await loadAnnouncements();
+  } catch (e) {
+    showDialog("网络错误");
+  }
+}
+
+// 站内用户名 → 调色板固定色（公告作者名等场景复用）
+export function userColor(name) {
+  if (!name) return "4a90d9";
+  let sum = 0;
+  for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i);
+  return PALETTE[sum % PALETTE.length];
+}
+
+/** 检查有没有没看过的新公告，有就弹窗展示（每个浏览器最新一条只弹一次）。 */
+export async function checkNewAnnouncements() {
+  try {
+    const res = await request("/api/announcements");
+    if (!res.ok) return;
+    const latest = (res.items || [])[0];
+    if (!latest) return;
+    const seen = Number(localStorage.getItem("studylog_seen_announcement") || "0");
+    if (latest.id > seen && !state.announcementPopup) state.announcementPopup = latest;
+  } catch (e) { /* 公告拉取失败不打扰用户 */ }
+}
+
+/** 关闭公告弹窗：记住已看到的公告 id，之后不再重复弹出。 */
+export function dismissAnnouncementPopup() {
+  if (state.announcementPopup) {
+    localStorage.setItem("studylog_seen_announcement", String(state.announcementPopup.id));
+  }
+  state.announcementPopup = null;
+}
+
 // ---------- 留言点赞 ----------
 export async function toggleCommentLike(cid) {
   if (!state.token) { showDialog("请先登录再点赞"); return; }
@@ -312,7 +396,10 @@ export async function loadNotifications() {
 }
 export function startNotifPoll() {
   stopNotifPoll();
-  notifTimer = setInterval(loadNotifications, 30000);
+  notifTimer = setInterval(() => {
+    loadNotifications();
+    checkNewAnnouncements(); // 管理员刚发的公告也能在浏览过程中弹出来
+  }, 30000);
 }
 export function stopNotifPoll() {
   if (notifTimer) { clearInterval(notifTimer); notifTimer = null; }
@@ -1141,6 +1228,7 @@ export async function ensureUsers() {
 // ---------- 启动 ----------
 export async function init() {
   checkVersion();
+  checkNewAnnouncements(); // 公告公开：未登录也检查弹窗
   await loadLatestDaily(); // 日报公开：未登录也加载
   if (state.token) {
     await refreshMe();

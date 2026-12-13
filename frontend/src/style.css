@@ -396,6 +396,42 @@ html[data-theme="dark"] .editor { background: #0d1726; }
 .changelog-notes li { font-size: 13.5px; line-height: 1.6; color: var(--ink, inherit); }
 .changelog-back { margin-top: 10px; align-self: flex-start; }
 
+/* 📣 站内公告（日志弹窗）：管理员发布，所有人可读 */
+.log-tabs { display: flex; gap: 6px; padding: 10px 12px 0; flex: none; }
+.log-tabs button {
+  flex: 1; padding: 7px 0; font: inherit; font-size: 13px; cursor: pointer;
+  color: var(--muted); background: var(--panel-soft);
+  border: 1px solid var(--line-strong); border-radius: 8px;
+}
+.log-tabs button.on { color: var(--primary); border-color: var(--primary); font-weight: 700; background: var(--primary-soft); }
+.changelog-add {
+  display: flex; align-items: flex-end; gap: 8px;
+  padding: 12px 12px 4px; flex: none;
+}
+/* 覆盖 .modal-card .btn 的 width:100%，按钮只占自身宽度，把剩余空间让给输入框 */
+.modal-card .changelog-add .changelog-add-btn {
+  width: auto; min-width: 64px; min-height: 34px; padding: 0 14px; font-size: 12.5px; flex: none;
+}
+.changelog-add-btn:disabled { opacity: .5; cursor: not-allowed; }
+.announcement-item { display: block; cursor: default; }
+.announcement-item:hover { border-color: var(--line-strong); }
+.announcement-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.announcement-author { font-weight: 700; font-size: 12.5px; }
+.announcement-time { flex: 1; min-width: 0; font-size: 11px; color: var(--muted); }
+.announcement-content { font-size: 13px; line-height: 1.6; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* 公告自动弹窗（有没看过的新公告时打开网站展示一次） */
+.announcement-popup h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 16px; }
+.announcement-popup-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.announcement-popup-meta .announcement-author { font-weight: 700; font-size: 12.5px; }
+.announcement-popup-meta .announcement-time { font-size: 11px; color: var(--muted); }
+.announcement-popup-content {
+  margin-bottom: 14px; padding: 10px 12px;
+  font-size: 13.5px; line-height: 1.7; color: var(--ink);
+  background: var(--panel-soft); border: 1px solid var(--line-strong); border-radius: 10px;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+
 /* 🖼 图片放大预览（点击富文本图片） */
 .lightbox-mask {
   position: fixed; inset: 0; z-index: 1200;

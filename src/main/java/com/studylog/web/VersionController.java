@@ -14,10 +14,14 @@ import java.util.Map;
 public class VersionController {
 
     /** 当前版本号（发版时手工维护，遵循语义化版本）。 */
-    public static final String VERSION = "1.17.0";
+    public static final String VERSION = "1.18.0";
 
     /** 每个版本的更新说明，前端按版本展示，最新写在最前。 */
     private static final List<ReleaseNote> NOTES = List.of(
+            new ReleaseNote("1.18.0", List.of(
+                    "「更新日志」升级为「日志」：设置 → 查看日志，展示的是管理员发布的站内公告，不再按版本号写死。",
+                    "管理员在日志弹窗顶部输入框即可发布公告（Enter 发布，Shift+Enter 换行），也可以删除已发布的公告，所有人实时可见。"
+            )),
             new ReleaseNote("1.17.0", List.of(
                     "Persona 3 / Persona 5 两套皮肤之间新增了全屏切换动画，点顶栏「主题」按钮即可看到。",
                     "从 P5 切到 P3：潮水从页面顶部向下涌入，蓝色水体配白色浪花前缘，淹没整屏后再向上褪去，P3 页面直接从水后露出。",

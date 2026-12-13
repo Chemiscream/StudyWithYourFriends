@@ -6,7 +6,7 @@ import { esc } from "../utils/md.js";
 <template>
   <div class="modal-mask">
     <div class="modal-card">
-      <h2>v{{ state.update.version }} 更新日志</h2>
+      <h2>v{{ state.update.version }} 更新内容</h2>
       <ul>
         <li v-for="(n, i) in state.update.notes" :key="i" v-html="esc(n)"></li>
       </ul>

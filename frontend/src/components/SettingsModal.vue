@@ -23,13 +23,13 @@
             <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
           </span>
         </button>
-        <button class="settings-item" type="button" @click="openChangelog">
+        <button class="settings-item" type="button" @click="openLog">
           <span class="settings-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M5 3.5h9l5 5v12H5z"/><path d="M14 3.5v5h5"/><path d="M8.5 12.5h7M8.5 16h5"/></svg>
           </span>
           <span class="settings-text">
-            <b>查看更新日志</b>
-            <small>浏览历史版本的全部更新内容</small>
+            <b>查看日志</b>
+            <small>站内公告{{ state.isAdmin ? "，管理员可发布" : "" }}</small>
           </span>
           <span class="settings-arrow" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
@@ -82,7 +82,7 @@
 </template>
 
 <script setup>
-import { state, toggleReduceMotion } from "../store.js";
+import { state, toggleReduceMotion, openChangelog } from "../store.js";
 
 function close() {
   state.settingsOpen = false;
@@ -91,9 +91,9 @@ function openProfile() {
   state.settingsOpen = false;
   state.profileOpen = true;
 }
-function openChangelog() {
+function openLog() {
   state.settingsOpen = false;
-  state.changelogOpen = true;
+  openChangelog();
 }
 function openSkinSettings() {
   state.settingsOpen = false;
