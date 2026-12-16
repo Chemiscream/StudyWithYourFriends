@@ -108,9 +108,13 @@ public class DailyReportService {
      */
     @SuppressWarnings("unchecked")
     public void backfillOne() {
-        // 有学习记录的日期（上海时区，升序）
+        // 有学习记录的日期（上海时区，升序）。
+        // 必须排除 AI助手 自己的播报记录：某天可能只有它发的「X 月 X 日日报已发布」，
+        // 而 fetchRecordsOfDate 统计时同样排除 AI助手，这样的日期永远生成不出日报。
+        // 若把它留在候选里，补生成会一直卡在这一天（返回 false 不落库），后面的日期全被堵死。
         List<java.sql.Date> sqlDates = em.createNativeQuery(
-                "SELECT DISTINCT DATE(created_at + INTERVAL 8 HOUR) AS d FROM records ORDER BY d ASC")
+                "SELECT DISTINCT DATE(created_at + INTERVAL 8 HOUR) AS d FROM records " +
+                "WHERE username <> '" + AiAssistantService.AI_NAME + "' ORDER BY d ASC")
                 .getResultList();
         if (sqlDates.isEmpty()) return;
         List<LocalDate> recordDates = sqlDates.stream().map(java.sql.Date::toLocalDate).toList();
@@ -123,14 +127,20 @@ public class DailyReportService {
         LocalDate today = LocalDate.now(SHANGHAI);
         for (LocalDate d : recordDates) {
             if (!d.isBefore(today)) break; // 日期升序，到今天就可以停了
-            if (!done.contains(d)) {
-                try {
-                    generate(d);
-                } catch (Exception e) {
-                    System.err.println("[DailyReport] 补生成 " + d + " 失败: " + e.getMessage());
-                }
-                break; // 一次只补最早的一天，下一轮再补下一个
+            if (done.contains(d)) continue;
+            Boolean ok = null;
+            try {
+                ok = generate(d);
+            } catch (Exception e) {
+                System.err.println("[DailyReport] 补生成 " + d + " 失败: " + e.getMessage());
             }
+            // false = 该日没有可统计的记录，跳过继续找下一天；
+            // true = 成功生成；null = 模型离线或正在生成中 → 本轮结束，下一轮再重试
+            if (Boolean.FALSE.equals(ok)) continue;
+            if (Boolean.TRUE.equals(ok)) {
+                System.out.println("[DailyReport] 已补生成 " + d + " 日报");
+            }
+            break; // 一次只补最早的一天，下一轮再补下一个
         }
     }
 
