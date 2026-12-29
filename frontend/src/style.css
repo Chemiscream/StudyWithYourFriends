@@ -685,11 +685,11 @@ html[data-theme="dark"] .editor { background: #0d1726; }
 /* 留言 */
 .comments { margin-top: 12px; border-top: 1px dashed var(--border); padding-top: 10px; display: grid; gap: 6px; }
 .comment-item { display: flex; align-items: baseline; gap: 8px; font-size: 13px; flex-wrap: wrap; }
-.comment-text { flex: 1; min-width: 0; word-break: break-word; color: var(--ink, inherit); }
+.comment-text { flex: 1; min-width: 0; word-break: break-word; color: var(--ink, inherit); white-space: pre-wrap; }
 .comment-time { font-size: 11px; color: var(--muted); white-space: nowrap; }
 .comment-del { border: none; background: none; color: var(--danger); cursor: pointer; font-size: 12px; padding: 0 2px; border-radius: 4px; }
 .comment-del:hover { background: var(--danger-soft); }
-.comment-form { display: flex; gap: 8px; align-items: center; margin-top: 2px; position: relative; }
+.comment-form { display: flex; gap: 8px; align-items: flex-end; margin-top: 2px; position: relative; }
 /* @提及自动补全弹层：向上弹出，超高出现滑条 */
 .mention-pop {
   position: absolute; bottom: calc(100% + 6px); left: 0;
@@ -713,7 +713,7 @@ html[data-theme="dark"] .editor { background: #0d1726; }
 /* 记录编辑器的 @补全：编辑器内向下弹出 */
 .editor-wrap { position: relative; }
 .editor-wrap .mention-pop { bottom: auto; top: 40px; }
-.comment-form .input { flex: 1; min-width: 0; height: 38px; padding: 8px 12px; font-size: 13px; }
+.comment-form .input { flex: 1; min-width: 0; height: 38px; min-height: 38px; max-height: 160px; padding: 8px 12px; font-size: 13px; line-height: 1.5; resize: none; overflow-y: auto; }
 .comment-form .btn { height: 38px; min-height: 38px; padding: 0 14px; font-size: 13px; }
 .comment-empty { font-size: 12px; color: var(--muted); }
 .reply-badge { font-size: 12px; color: var(--muted); }

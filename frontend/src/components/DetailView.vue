@@ -15,13 +15,29 @@ function replyStateVisible() {
   return !!(state.activeReply && r.value && state.activeReply.rid === r.value.id);
 }
 function commentPlaceholder() {
-  return replyStateVisible() ? "回复 @" + state.activeReply.name + "：" : "友善留言…";
+  const base = replyStateVisible() ? "回复 @" + state.activeReply.name + "：" : "友善留言…";
+  return base + "（换行 Enter，发送 Ctrl+Enter）";
+}
+function autoGrow(e) {
+  const el = e.target;
+  el.style.height = "auto";
+  el.style.height = Math.min(160, Math.max(38, el.scrollHeight)) + "px";
+}
+function onCommentKeydown(e) {
+  // Ctrl / Cmd + Enter 快捷发送；单独 Enter 保留换行（与档案留言板一致）
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    e.preventDefault();
+    onSend();
+    return;
+  }
+  mention.onKeydown(e);
 }
 function onSend() {
   if (mention.takeEnterGuard()) return; // Enter 用于补全时吞掉本次发送
   const text = draft.text.trim();
   if (!text || !r.value) return;
   draft.text = "";
+  if (commentInput.value) commentInput.value.style.height = "38px";
   sendComment(r.value.id, text);
 }
 function onReply(c) {
@@ -122,16 +138,16 @@ function onContentClick(e) {
             <button class="reply-cancel" type="button" title="取消回复" @click="cancelReply">✕</button>
           </div>
           <div class="comment-form">
-            <input
+            <textarea
+              rows="1"
               class="input" ref="commentInput"
               v-model="draft.text"
               :placeholder="commentPlaceholder()"
               maxlength="2000"
-              @input="mention.onInput"
-              @keydown="mention.onKeydown"
+              @input="mention.onInput($event); autoGrow($event)"
+              @keydown="onCommentKeydown"
               @blur="mention.onBlur"
-              @keydown.enter="onSend"
-            >
+            ></textarea>
             <div v-if="mention.open" class="mention-pop">
               <button
                 v-for="(u, i) in mention.items" :key="u.username" type="button"

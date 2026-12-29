@@ -70,7 +70,25 @@ function replyStateVisible(r) {
   return !!(state.activeReply && state.activeReply.rid === r.id);
 }
 function commentPlaceholder(r) {
-  return replyStateVisible(r) ? "回复 @" + state.activeReply.name + "：" : "友善留言…";
+  const base = replyStateVisible(r) ? "回复 @" + state.activeReply.name + "：" : "友善留言…";
+  return base + "（换行 Enter，发送 Ctrl+Enter）";
+}
+
+// 多行留言框随内容自动增高（与档案留言板一致）
+function autoGrow(e) {
+  const el = e.target;
+  el.style.height = "auto";
+  el.style.height = Math.min(160, Math.max(38, el.scrollHeight)) + "px";
+}
+
+function onCommentKeydown(e, r) {
+  // Ctrl / Cmd + Enter 快捷发送；单独 Enter 保留换行（与档案留言板一致）
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    e.preventDefault();
+    onSend(r);
+    return;
+  }
+  mention.onKeydown(e);
 }
 
 function onSend(r) {
@@ -79,6 +97,8 @@ function onSend(r) {
   const text = d && d.text.trim();
   if (!text) return;
   d.text = "";
+  const el = commentInputs[r.id];
+  if (el) el.style.height = "38px";
   sendComment(r.id, text);
 }
 function onReply(r, c) {
@@ -95,7 +115,7 @@ function registerInput(r, el) {
 // 点击记录正文区域进入详情页；链接/按钮/输入框/媒体/评论区/引用卡片不触发；点击图片放大预览
 function onRecordClick(r, e) {
   if (e.target.tagName === "IMG") return openImageFrom(e.target);
-  if (e.target.closest("a, button, input, video, .comments, .record-foot, .quote-card")) return;
+  if (e.target.closest("a, button, input, textarea, video, .comments, .record-foot, .quote-card")) return;
   if (window.getSelection().toString()) return; // 正在选择文本时不跳转
   openDetail(r.id);
 }
@@ -181,16 +201,16 @@ function onRecordClick(r, e) {
               <button class="reply-cancel" type="button" title="取消回复" @click="cancelReply">✕</button>
             </div>
             <div class="comment-form">
-              <input
+              <textarea
+                rows="1"
                 class="input" :ref="(el) => registerInput(r, el)"
                 v-model="draft(r).text"
                 :placeholder="commentPlaceholder(r)"
                 maxlength="2000"
-                @input="mention.onInput($event, r.id)"
-                @keydown="mention.onKeydown"
+                @input="mention.onInput($event, r.id); autoGrow($event)"
+                @keydown="onCommentKeydown($event, r)"
                 @blur="mention.onBlur"
-                @keydown.enter="onSend(r)"
-              >
+              ></textarea>
               <div v-if="mention.open && mention.activeKey === r.id" class="mention-pop">
                 <button
                   v-for="(u, i) in mention.items" :key="u.username" type="button"
